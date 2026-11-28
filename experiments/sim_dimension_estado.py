@@ -58,6 +58,9 @@ CLASES = (
     ("explosión", "tab:red"),
     ("mixto", "tab:purple"),
 )
+# Agrupación para comparar con el predictor de signos
+GRUPO = {"convergente": "conv", "div. lenta": "div", "explosión": "div", "acotado": "otro", "mixto": "otro"}
+PRED_A_GRUPO = {"neg": "conv", "pos": "div", "mix": "otro"}
 
 # Tokens iniciales de sim_parametrizacion.py (para la verificación con D = 1)
 X0_CONV = np.array([1.0, -0.7, 0.5, 0.9, -1.2, 0.6])
@@ -89,6 +92,16 @@ def condiciones_iniciales(escenario, L, D, rng, s_delta_aleatorio=1.0):
     else:
         raise ValueError(escenario)
     return base[:, None] * (1.0 + 0.05 * rng.standard_normal((L, D))), s
+
+
+def prediccion_signos(M, x0):
+    """Signo de x_l(0)^T M x_l(0) en cada token: 'neg' (todos < 0), 'pos' (todos > 0) o 'mix'."""
+    q = np.einsum("ld,de,le->l", x0, M, x0)
+    if np.all(q < 0):
+        return "neg"
+    if np.all(q > 0):
+        return "pos"
+    return "mix"
 
 
 # --------------------------------------------------------------------------- #
@@ -124,6 +137,14 @@ def clasificar(t, X, exploto, args):
     return "mixto", s
 
 
+def realizacion(fam, N, esc, D, L, args, rng):
+    """Una realización completa: devuelve (clase, pendiente media o None, predicción de signos)."""
+    M = construir_M(fam, N, D, rng)
+    x0, s = condiciones_iniciales(esc, L, D, rng, args.s_delta)
+    t, X, exploto = correr(M, x0, s, args)
+    clase, p = clasificar(t, X, exploto, args)
+    return clase, (None if p is None else float(np.mean(p))), prediccion_signos(M, x0)
+
 # --------------------------------------------------------------------------- #
 # Experimentos
 # --------------------------------------------------------------------------- #
@@ -143,7 +164,6 @@ def experimento_trayectorias(esc, args):
                 ax[i, j].plot(t, n[:, l], color=colores[l], label=f"token {l + 1}")
             ax[i, j].set_xscale("log")
             ax[i, j].set_yscale("log")
-
             clase, _ = clasificar(t, X, exploto, args)
             ax[i, j].set_title(f"{TITULOS[fam]}, N={N} ({clase})", fontsize=9)
             ax[i, j].grid(alpha=0.3)
@@ -157,6 +177,104 @@ def experimento_trayectorias(esc, args):
     fig.savefig(out, dpi=150)
     plt.close(fig)
     print(f"[{esc}] guardada {out}")
+
+
+# --------------------------------------------------------------------------- #
+# Experimento: barrido en N (fracciones, pendientes por clase, predictor de signos)
+# --------------------------------------------------------------------------- #
+def experimento_barrido(esc, args):
+    rng = np.random.default_rng(args.seed + 1000)
+    frac = {fam: {c: [] for c, _ in CLASES} for fam in FAMILIAS}
+    pend_conv = {fam: [] for fam in FAMILIAS}  # mediana de la pendiente media, solo realizaciones convergentes
+    pend_div = {fam: [] for fam in FAMILIAS}   # idem, solo divergentes lentas
+    confusion = {fam: {p: {g: 0 for g in ("conv", "div", "otro")} for p in ("neg", "pos", "mix")}
+                 for fam in FAMILIAS}
+
+    for fam in FAMILIAS:
+        for N in args.dims:
+            cuentas = {c: 0 for c, _ in CLASES}
+            pc, pd = [], []
+            for _ in range(args.n_seeds):
+                clase, p, pred = realizacion(fam, N, esc, args.D, args.L, args, rng)
+                cuentas[clase] += 1
+                confusion[fam][pred][GRUPO[clase]] += 1
+                if clase == "convergente":
+                    pc.append(p)
+                elif clase == "div. lenta":
+                    pd.append(p)
+            for c, _ in CLASES:
+                frac[fam][c].append(cuentas[c] / args.n_seeds)
+            pend_conv[fam].append(np.median(pc) if pc else np.nan)
+            pend_div[fam].append(np.median(pd) if pd else np.nan)
+            resumen = "  ".join(f"{c}={frac[fam][c][-1]:.2f}" for c, _ in CLASES if frac[fam][c][-1] > 0)
+            print(f"[{esc}] {fam:9s} N={N:3d}  {resumen}  "
+                  f"pend. conv={pend_conv[fam][-1]:.3f}  pend. div={pend_div[fam][-1]:.3f}")
+
+    # --- figura de fracciones y pendientes por clase
+    fig, ax = plt.subplots(2, 2, figsize=(11, 8))
+    x = np.arange(len(args.dims))
+    for panel, fam in zip(ax.ravel()[:3], FAMILIAS):
+        base = np.zeros(len(args.dims))
+        for c, col in CLASES:
+            panel.bar(x, frac[fam][c], bottom=base, color=col, label=c)
+            base += np.array(frac[fam][c])
+        panel.set_xticks(x, [str(N) for N in args.dims])
+        panel.set_xlabel("dimensión de estado N")
+        panel.set_ylabel("fracción de realizaciones")
+        panel.set_title(TITULOS[fam])
+    h, l = ax[0, 0].get_legend_handles_labels()
+
+    for fam, mk, col in zip(FAMILIAS, ("o", "s", "^"), ("tab:blue", "tab:orange", "tab:green")):
+        if not np.all(np.isnan(pend_conv[fam])):
+            ax[1, 1].plot(args.dims, pend_conv[fam], mk + "-", color=col, label=f"{fam}: convergentes")
+        if not np.all(np.isnan(pend_div[fam])):
+            ax[1, 1].plot(args.dims, pend_div[fam], mk + "--", color=col, label=f"{fam}: div. lentas")
+    ax[1, 1].axhline(-0.5, color="k", ls=":", lw=0.8, label="teoría 1D (convergencia)")
+    ax[1, 1].set_xscale("log", base=2)
+    ax[1, 1].set_xlabel("dimensión de estado N")
+    ax[1, 1].set_ylabel("pendiente log-log mediana, dentro de cada clase")
+    ax[1, 1].set_title("Tasa de decaimiento / crecimiento por clase")
+    ax[1, 1].legend(fontsize=7)
+
+    fig.suptitle(f"Escenario {esc}: {args.n_seeds} realizaciones por N (D={args.D}, L={args.L}, "
+                 f"t_max={args.t_max})", fontsize=10)
+    fig.legend(h, l, loc="lower center", ncol=len(CLASES), fontsize=8)
+    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    out = FIG_DIR / f"dim_{esc}_barrido.png"
+    fig.savefig(out, dpi=150)
+    plt.close(fig)
+    print(f"[{esc}] guardada {out}")
+
+    # --- predictor de signos
+    grupos = ("conv", "div", "otro")
+    for fam in FAMILIAS:
+        total = sum(confusion[fam][p][g] for p in confusion[fam] for g in grupos)
+        aciertos = sum(confusion[fam][p][g] for p in confusion[fam] for g in grupos if PRED_A_GRUPO[p] == g)
+        print(f"[{esc}] predictor de signos, {fam}: acierto {aciertos}/{total} = {aciertos / total:.2f}")
+        for p in ("neg", "pos", "mix"):
+            fila = confusion[fam][p]
+            if sum(fila.values()):
+                print(f"           signos {p:3s} -> " + ", ".join(f"{g}={fila[g]}" for g in grupos))
+
+    fig, ax = plt.subplots(figsize=(5, 4))
+    mat = np.array([[confusion["aleatoria"][p][g] for g in grupos] for p in ("neg", "pos", "mix")], float)
+    norm = mat / np.maximum(mat.sum(axis=1, keepdims=True), 1)
+    ax.imshow(norm, vmin=0, vmax=1, cmap="Blues")
+    for i in range(3):
+        for j in range(3):
+            ax.text(j, i, f"{int(mat[i, j])}", ha="center", va="center",
+                    color="white" if norm[i, j] > 0.5 else "black")
+    ax.set_xticks(range(3), ["convergente", "divergente\n(lenta o explosión)", "otro\n(mixto/acotado)"], fontsize=8)
+    ax.set_yticks(range(3), [r"todos $x^\top Mx<0$", r"todos $x^\top Mx>0$", "signos mezclados"], fontsize=8)
+    ax.set_xlabel("resultado de la simulación")
+    ax.set_ylabel("predicción a partir de $x_l(0)$")
+    ax.set_title(f"Escenario {esc}, familia aleatoria (todas las N)", fontsize=9)
+    fig.tight_layout()
+    out = FIG_DIR / f"dim_{esc}_signos.png"
+    fig.savefig(out, dpi=150)
+    plt.close(fig)
+    print(f"[{esc}] guardada {out}")
+
 
 # --------------------------------------------------------------------------- #
 def main():
@@ -182,6 +300,7 @@ def main():
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     for esc in (ESCENARIOS if args.escenario == "todos" else (args.escenario,)):
         experimento_trayectorias(esc, args)
+        experimento_barrido(esc, args)
 
 
 if __name__ == "__main__":

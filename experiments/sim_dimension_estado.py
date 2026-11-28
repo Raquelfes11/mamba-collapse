@@ -166,7 +166,7 @@ def main():
     p.add_argument("--dims-tray", type=int, nargs="+", default=[1, 4, 16], help="N de la figura de trayectorias")
     p.add_argument("--D", type=int, default=8, help="número de canales")
     p.add_argument("--L", type=int, default=6, help="número de tokens")
-    p.add_argument("--t-max", type=float, default=1000.0)
+    p.add_argument("--t-max", type=float, default=50.0)
     p.add_argument("--dt", type=float, default=5e-3)
     p.add_argument("--paso-relativo", type=float, default=0.02)
     p.add_argument("--limite", type=float, default=1e6, help="umbral de explosión en |x|")

@@ -48,7 +48,7 @@ Con $D=1$, $M$ es un escalar $\mu=S_C^{\top}S_B$ y $\Delta(u)=\mathrm{softplus}(
   \dot{x}_1=\mu\,x_1^{3}\,\Delta(x_1),
   \label{eq:din-token1}
 \end{equation}
-y los demás tokens se acoplan al primero a través de $P$. El signo de $\mu$ y el de $S_\Delta x_{l0}$ dan tres escenarios \cite{vo2025token}.
+y los demás tokens se acoplan al primero a través de $P$. El signo de $\mu$ y el de $S_\Delta x_{l0}$ dan tres escenarios:
 
 \begin{teorema}[Convergencia]\label{thm:din-conv}
   Si $\mu<0$, cada $x_l(t)$ es monótona hacia $0$ (decreciente si $x_{l0}>0$, creciente si $x_{l0}<0$), con $x_l(t)=O(1/\sqrt{t})$ y $P_{lj}(t)=O(1/t)$.
@@ -70,7 +70,7 @@ La ecuación \eqref{eq:din-token1} permite precisar la tasa del primer token en 
   \quad\Longrightarrow\quad
   \sqrt{t}\,|x_1(t)|\to(2|\mu|\ln 2)^{-1/2}.
 \]
-Este cálculo es nuestro y no aparece en el paper; lo comprobamos en la Figura~\ref{fig:param-tasas} (para $\mu=-1$ el límite es $0{,}849$).
+Este cálculo es nuestro; lo comprobamos en la Figura~\ref{fig:param-tasas} (para $\mu=-1$ el límite es $0{,}849$).
 
 \subsection{Tasas desiguales}
 \label{sec:din-tasas}

@@ -8,10 +8,12 @@ permite analizar el comportamiento de los tokens a lo largo de las capas.
 
 Para el caso $D=1$, estudiamos los resultados de \cite{vo2025token} y simulamos 
 las casuísticas correspondientes. Comprobamos que los tokens convergen a cero 
-cuando $\mu<0$. En cambio, cuando $\mu>0$, pueden diverger en tiempo finito o 
-mantenerse acotados, dependiendo del valor de $S_\delta x_{d0}$. Además, en 
-ninguno de los escenarios estudiados se observa una conservación sostenida de 
-la memoria de largo contexto.
+cuando $\mu<0$. En cambio, cuando $\mu>0$, divergen en tiempo finito si algún 
+$S_\Delta x_{l0}>0$, y lentamente(de forma logarítmica) si $S_\Delta x_{l0}\le-2{,}12$ 
+para todo $l$. Además, en ninguno de los escenarios estudiados se observa una 
+conservación sostenida de la memoria de largo contexto, solo la divergencia lenta
+la mantiene en un horizonte finito, pero es transitoria, porque la atención
+oculta tiende a cero cuando $t\to\infty$.
 
 Para el caso $D=8$, analizamos el comportamiento del modelo en función de la 
 dimensión del estado. En los escenarios con condiciones iniciales definidas, 

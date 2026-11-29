@@ -23,12 +23,8 @@ en una salida y $D\in\mathbb{R}$ representa una conexión residual.
 
 Para procesar secuencias discretas como los tokens, necesitamos discretizar el sistema continuo para 
 convertirlo en una recurrencia. El proceso de discretización transforma los parámetros continuos en sus 
-representaciones discretas, $\overline{A}$ y $\overline{B}$, utilizando un tamaño de paso $\Delta$. A 
-las funciondes de discretización $f_a(\Delta, A) = \overline{A}$ y $f_b(\Delta, B) = \overline{B}$ las 
-denominamos reglas de discretización.
-
-En Mamba, el tamaño de paso $\Delta$ y los parámetros se adaptan al contenido de la entrada, lo que 
-da lugar a un SSM selectivo.
+representaciones discretas, $\overline{A}$ y $\overline{B}$, utilizando un tamaño de paso $\Delta$. En Mamba, $\Delta$ y los 
+parámetros se adaptan al contenido de la entrada, lo que da lugar a un SSM selectivo.
 
 \subsection{Formulación del modelo Mamba para secuencias}
 
@@ -57,8 +53,8 @@ la entrada y, por tanto, varían a lo largo de la secuencia. En concreto, vienen
 \begin{equation}
 \label{eq:s6-parameters}
 \begin{aligned}
-\overline{A}_{dl} &= e^{\Delta_d(x_l)A_d},\\
-\overline{B}_{dl} &= \Delta_d(x_l)S_Bx_l,\\
+\overline{A}_{dl} &= e^{\Delta_d(x_l)A_d}, \qquad
+\overline{B}_{dl} &= \Delta_d(x_l)S_Bx_l, \qquad
 C_l &= (S_Cx_l)^\top.
 \end{aligned}
 \end{equation}
@@ -89,55 +85,26 @@ de entrada-salida $S_C^\top S_B\in\mathbb{R}^{D\times D}$.
 \subsection{Límite continuo en profundidad}
 \label{sec:ssm-limite}
 
-De forma análoga a las redes residuales (\textit{ResNets}), podemos interpretar la evolución de las 
-representaciones a través de las capas de una red como un sistema dinámico continuo. En una ResNet, la
-actualización de una representación entre dos capas consecutivas puede expresarse como:
+De forma análoga a la interpretación de las redes residuales (\textit{ResNets}) como sistemas dinámicos continuo en profundidad, 
+podemos expresar la evolución de las representaciones de los tokens en las capas de Mamba mediante un sistema dinámico continuo. 
+Para ello, primero eliminamos el estado oculto de la formulación recurrente de la subsección anterior y obtenemos una expresión 
+directa de la salida en función de la entrada.
+
+Partiendo de las ecuaciones~\ref{eq:s6-recurrence}, para un canal $d$ cualquiera, el estado oculto en la posición $l$ puede 
+escribirse como la suma de las contribuciones de todas las entradas anteriores. Así, obtenemos que:
 
 \[
-x_{k+1} = x_k + f(x_k, \theta_k)
-\]
-
-donde $f$ representa la transformación residual y $\theta_k$ sus parámetros. Al considerar el límite 
-continuo en profundidad, esta actualización se expresa mediante la siguiente ecuación diferencial:
-
-\[x'(t) = f(x(t), \theta(t)), \qquad t\in[0,T]\].
-
-De manera análoga, podemos expresar la evolución de las representaciones de los tokens a través de las 
-capas de Mamba mediante un sistema dinámico continuo. Para ello, primero eliminamos el estado oculto de 
-la formulación recurrente de la subsección anterior y obtenemos una expresión directa de la salida en 
-función de la entrada.
-
-Partiendo de las ecuaciones~\ref{eq:s6-recurrence}, para un canal $d$ cualquiera, las dos primeras 
-posiciones de la secuencia vienen determinadas por:
-
-\[
-h_{d1} = \overline{B}_{d1}x_{d1},\\
-y_{d1} = C_1\overline{B}_{d1}x_{d1},\\[4pt]
-h_{d2} = \overline{A}_{d2}\overline{B}_{d1}x_{d1} + \overline{B}_{d2}x_{d2},\\
-y_{d2} = C_2\overline{A}_{d2}\overline{B}_{d1}x_{d1} + C_2\overline{B}_{d2}x_{d2}.
-\]
-
-Generalizando esta expresión, el estado oculto en la posición $l$ puede escribirse como la suma de las 
-contribuciones de todas las entradas anteriores:
-
-\[
-h_{dl} = \sum_{j=1}^{l}\left(\prod_{k=j+1}^{l}\overline{A}_{dk}\right)\overline{B}_{dj}x_{dj}.
-\]
-
-Por tanto, la salida correspondiente viene dada por:
-
-\[
+h_{dl} = \sum_{j=1}^{l}\left(\prod_{k=j+1}^{l}\overline{A}_{dk}\right)\overline{B}_{dj}x_{dj}, \qquad
 y_{dl} = C_l\sum_{j=1}^{l}\left(\prod_{k=j+1}^{l}\overline{A}_{dk}\right)\overline{B}_{dj}x_{dj}.
 \]
 
 De esta forma, podemos interpretar la relación entre la entrada y la salida como una transformación 
-lineal representada por una matriz. En concreto, podemos eliminar el estado oculto y expresar la salida 
-como el producto de una matriz $P_d$ por la entrada:
+lineal representada por una matriz:
 
 \begin{equation}
 \label{eq:discrete-limit}
 \begin{aligned}
-y_{dl} &= \sum_{j=1}^{l}P_{dlj}x_{dj},\\
+y_{dl} &= \sum_{j=1}^{l}P_{dlj}x_{dj}, \quad
 \hat{y}_d &= P_d\hat{x}_d,
 \end{aligned}
 \end{equation}
@@ -178,11 +145,10 @@ Simplificamos el producto de exponenciales aplicando sus propiedades y utilizand
 matriz $A_d$ como $A_d=-a_dI_N$:
 
 \[
-\prod_{k=j+1}^{l}e^{\Delta_d(x_k)A_d} = e^{\left(\sum{k=j+1}^{l}\Delta_d(x_k)A_d\right)} = 
-e^{\left(-a_d\sum{k=j+1}^{l}\Delta_d(x_k)\right)}
+\prod_{k=j+1}^{l}e^{\Delta_d(x_k)A_d} = e^{\left(\sum_{k=j+1}^{l}\Delta_d(x_k)A_d\right)} = e^{\left(-a_d\sum_{k=j+1}^{l}\Delta_d(x_k)\right)}
 \]
 
-Por lo tanto, como $\Delta_d(x_j)$ y $e^{\left(-a_d\sum{k=j+1}^{l}\Delta_d(x_k)\right)}$ son escalares, 
+Por lo tanto, como $\Delta_d(x_j)$ y $e^{\left(-a_d\sum_{k=j+1}^{l}\Delta_d(x_k)\right)}$ son escalares, 
 podemos agruparlos a la derecha del producto y expresar los términos de la matriz $P_d$ en función de 
 las entradas, de la matriz $S_C^\top S_B$ y de los escalares.
 

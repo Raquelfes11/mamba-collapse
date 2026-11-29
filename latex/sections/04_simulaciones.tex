@@ -12,14 +12,12 @@ Cada script de \texttt{experiments/} guarda sus figuras en \texttt{figures/}.
 
 En nuestro modelo $A_d=-a_d I$, así que la dimensión de estado $N$ solo interviene a través de 
 $M=S_C^\top S_B$, con $S_B,S_C\in\mathbb{R}^{N\times D}$, y por tanto $\operatorname{rang}(M)\le\min(N,D)$. 
-Con $D=1$, $M$ es un escalar y $N$ solo cambia su valor, así que usamos $D=8$ y $L=6$ y variamos $N$ 
-para ver qué pasa cuando $M$ pierde rango. Comparamos tres familias: $M=-S^\top S$ y $M=+S^\top S$ 
-(de rango $N$, análogas a $\mu<0$ y $\mu>0$) y $M=S_C^\top S_B$ con $S_B,S_C$ independientes. 
+Comparamos tres familias: $M=-S^\top S$, $M=+S^\top S$ y $M=S_C^\top S_B$ con $S_B,S_C$ independientes. 
 Los escenarios de divergencia rápida y lenta son los de la sección~\ref{sec:sim-param} extendidos a 
 $D$ canales, y el tercero usa $x_0\sim\mathcal{N}(0,1)$.
 
 En los dos primeros escenarios (figuras~\ref{fig:dim-rapida} y~\ref{fig:dim-lenta}), con $M=-S^\top S$ 
-todos los tokens convergen con pendiente $\approx-1/2$, como en el caso unidimensional, y el orden entre 
+todos los tokens convergen con pendiente $\approx-1/2$, y el orden entre 
 tokens se invierte hacia $t\approx1$. Esto casi no depende de $N$. Con $M=+S^\top S$ los tokens explotan 
 en tiempo finito (rápida) o crecen despacio (lenta), también sin diferencias claras entre valores de $N$. 
 Con $M=S_C^\top S_B$ el resultado cambia con $N$: $N=1$ y $N=16$ divergen y $N=4$ converge. Al repetir 
@@ -29,10 +27,8 @@ y no su rango.
 
 En el tercer escenario (figura~\ref{fig:dim-aleatorio}) sí aparece un efecto de $N$: con $M=-S^\top S$ 
 y $N=1$ el comportamiento es mixto (unos tokens decaen y otros se quedan casi planos), y con $N=4$ y 
-$N=16$ convergen todos. En las $200$ realizaciones, los casos mixtos son el $97\%$ con $N=1$, el 
-$59\%$ con $N=2$, el $5\%$ con $N=4$ y ninguno desde $N=8$. En el resto de paneles los tokens explotan en tiempo finito, normalmente empezando por el de mayor 
-norma. En general, en $D=8$ y $L=6$ un $N$ pequeño no provoca el colapso, solo impide que todos los tokens 
-converjan a la vez.
+$N=16$ convergen todos. En el resto de paneles los tokens explotan en tiempo finito, normalmente empezando por el de mayor 
+norma.
 
 \begin{figure}[htbp]
   \centering

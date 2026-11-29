@@ -16,7 +16,12 @@
 \subsection{La EDO de tokens}
 \label{sec:din-edo}
 
-Seguimos a \cite{vo2025token} y partimos de la recurrencia de la sección~\ref{sec:ssm}. Al eliminar el estado oculto $h_{dl}$, la salida de cada canal es una combinación lineal de los tokens anteriores, $y_{dl}=\sum_{j\le l}P_{dlj}\,x_{dj}$, con $P_d$ triangular inferior y entradas
+Partiendo de la recurrencia \ref{eq:s6-recurrence}, podemos expresar la evolución de las representaciones
+de los tokens en las capas de Mamba mediante un sistema dinámico continuo. Para ello, eliminamos el
+estado oculto $h_{dl}$ de la formulación recurrente (véase el Anexo~\ref{ap:lim-continuo}) y obtenemos
+que la salida de cada canal es una combinación lineal de los tokens anteriores, 
+$y_{dl}=\sum_{j\le l}P_{dlj}\,x_{dj}$, con $P_d$ triangular inferior y entradas
+
 \begin{equation}
   P_{dlj}=
   \begin{cases}
@@ -27,7 +32,7 @@ Seguimos a \cite{vo2025token} y partimos de la recurrencia de la sección~\ref{s
 \end{equation}
 donde $M=S_C^{\top}S_B$ es la matriz de entrada-salida. Los autores llaman a $P$ \emph{atención oculta}: es causal y pondera cada token con los anteriores, pero sus filas no están normalizadas y sus entradas pueden ser negativas.
 
-Interpretando el índice de capa como un tiempo $t\ge0$ y conservando solo la capa S6 y la conexión residual (sección~\ref{sec:ssm-limite}), se obtiene la EDO de tokens
+Interpretando el índice de capa como un tiempo $t\ge0$ y conservando solo la capa S6 y la conexión residual, se obtiene la EDO de tokens
 \begin{equation}
   \frac{\mathrm{d}x_{dl}}{\mathrm{d}t}(t)=\sum_{j=1}^{l}P_{dlj}(t)\,x_{dj}(t),
   \qquad x_{dl}(0)=x_{dl0}\in\mathbb{R},

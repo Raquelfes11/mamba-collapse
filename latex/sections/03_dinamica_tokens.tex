@@ -16,7 +16,12 @@
 \subsection{La EDO de tokens}
 \label{sec:din-edo}
 
-Seguimos a \cite{vo2025token} y partimos de la recurrencia de la sección~\ref{sec:ssm}. Al eliminar el estado oculto $h_{dl}$, la salida de cada canal es una combinación lineal de los tokens anteriores, $y_{dl}=\sum_{j\le l}P_{dlj}\,x_{dj}$, con $P_d$ triangular inferior y entradas
+Partiendo de la recurrencia \ref{eq:s6-recurrence}, podemos expresar la evolución de las representaciones
+de los tokens en las capas de Mamba mediante un sistema dinámico continuo. Para ello, eliminamos el
+estado oculto $h_{dl}$ de la formulación recurrente (véase el Anexo~\ref{ap:lim-continuo}) y obtenemos
+que la salida de cada canal es una combinación lineal de los tokens anteriores, 
+$y_{dl}=\sum_{j\le l}P_{dlj}\,x_{dj}$, con $P_d$ triangular inferior y entradas
+
 \begin{equation}
   P_{dlj}=
   \begin{cases}
@@ -27,7 +32,7 @@ Seguimos a \cite{vo2025token} y partimos de la recurrencia de la sección~\ref{s
 \end{equation}
 donde $M=S_C^{\top}S_B$ es la matriz de entrada-salida. Los autores llaman a $P$ \emph{atención oculta}: es causal y pondera cada token con los anteriores, pero sus filas no están normalizadas y sus entradas pueden ser negativas.
 
-Interpretando el índice de capa como un tiempo $t\ge0$ y conservando solo la capa S6 y la conexión residual (sección~\ref{sec:ssm-limite}), se obtiene la EDO de tokens
+Interpretando el índice de capa como un tiempo $t\ge0$ y conservando solo la capa S6 y la conexión residual, se obtiene la EDO de tokens
 \begin{equation}
   \frac{\mathrm{d}x_{dl}}{\mathrm{d}t}(t)=\sum_{j=1}^{l}P_{dlj}(t)\,x_{dj}(t),
   \qquad x_{dl}(0)=x_{dl0}\in\mathbb{R},
@@ -43,7 +48,7 @@ Con $D=1$, $M$ es un escalar $\mu=S_C^{\top}S_B$ y $\Delta(u)=\mathrm{softplus}(
   \dot{x}_1=\mu\,x_1^{3}\,\Delta(x_1),
   \label{eq:din-token1}
 \end{equation}
-y los demás tokens se acoplan al primero a través de $P$. El signo de $\mu$ y el de $S_\Delta x_{l0}$ dan tres escenarios \cite{vo2025token}.
+y los demás tokens se acoplan al primero a través de $P$. El signo de $\mu$ y el de $S_\Delta x_{l0}$ dan tres escenarios:
 
 \begin{teorema}[Convergencia]\label{thm:din-conv}
   Si $\mu<0$, cada $x_l(t)$ es monótona hacia $0$ (decreciente si $x_{l0}>0$, creciente si $x_{l0}<0$), con $x_l(t)=O(1/\sqrt{t})$ y $P_{lj}(t)=O(1/t)$.
@@ -65,7 +70,7 @@ La ecuación \eqref{eq:din-token1} permite precisar la tasa del primer token en 
   \quad\Longrightarrow\quad
   \sqrt{t}\,|x_1(t)|\to(2|\mu|\ln 2)^{-1/2}.
 \]
-Este cálculo es nuestro y no aparece en el paper; lo comprobamos en la Figura~\ref{fig:param-tasas} (para $\mu=-1$ el límite es $0{,}849$).
+Este cálculo es nuestro; lo comprobamos en la Figura~\ref{fig:param-tasas} (para $\mu=-1$ el límite es $0{,}849$).
 
 \subsection{Tasas desiguales}
 \label{sec:din-tasas}
@@ -86,4 +91,4 @@ El análisis riguroso del paper se limita a $D=1$. Para $D>1$ los autores conjet
 \subsection{Consecuencias para el rendimiento y mejoras propuestas}
 \label{sec:din-mejoras}
 
-En el escenario convergente los tokens y la atención oculta tienden a cero y se pierde diversidad entre tokens. Los autores lo contrastan con un Mamba de 130M en WikiText-103: la perplejidad (menor es mejor) es $17{,}28$, $16{,}82$ y $16{,}66$ si los autovalores de $M$ son solo negativos, mixtos o solo positivos, es decir, el caso convergente es el peor. Es evidencia empírica, no una prueba. De ahí proponen dos mejoras: \emph{excluir el escenario convergente}, restringiendo el signo de los autovalores de $M$ con una parametrización $LDL^{\top}$, y \emph{reordenar los tokens por importancia} con la puntuación $s_l=\langle K,S_\Delta x_{l0}\rangle$ y SoftSort, lo que baja la perplejidad de $16{,}46$ a $14{,}97$ y sube la precisión de MambaVision-T en ImageNet-1K de $81{,}90\,\%$ a $82{,}02\,\%$. Los propios autores advierten de que con normalización de capa la teoría podría no trasladarse al modelo completo.
+En el escenario convergente los tokens y la atención oculta tienden a cero y se pierde diversidad entre tokens. Los autores lo contrastan con un Mamba de 130M en WikiText-103: la perplejidad (menor es mejor) es $17{,}28$, $16{,}82$ y $16{,}66$ si los autovalores de $M$ son solo negativos, mixtos o solo positivos, es decir, el caso convergente es el peor. Es evidencia empírica, no una prueba. De ahí proponen dos mejoras: \emph{excluir el escenario convergente}, restringiendo el signo de los autovalores de $M$ con una parametrización $LDL^{\top}$, y \emph{reordenar los tokens por importancia} con la puntuación $s_l=\langle K,S_\Delta x_{l0}\rangle$ y SoftSort, lo que baja la perplejidad de $16{,}46$ a $14{,}97$ y sube la precisión de MambaVision-T en ImageNet-1K de $81{,}90\%$ a $82{,}02\%$. Los propios autores advierten de que con normalización de capa la teoría podría no trasladarse al modelo completo.

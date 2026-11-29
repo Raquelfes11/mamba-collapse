@@ -32,7 +32,7 @@ norma.
 
 \begin{figure}[htbp]
   \centering
-  \makebox[1.1\textwidth][c]{
+  \makebox[1.05\textwidth][c]{
     \begin{subfigure}[b]{0.36\textwidth}
       \centering
       \includegraphics[width=\textwidth]{figures/dim_rapida_trayectorias.png}
@@ -73,14 +73,14 @@ En los barridos se toman $a\in\{0.1,1,5\}$ y $S_\Delta\in\{0.5,1,2,4\}$. La EDO 
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{figures/param_escenarios.png}
+  \includegraphics[width=0.7\linewidth]{figures/param_escenarios.png}
   \caption{Los tres escenarios del caso unidimensional: convergencia, divergencia lenta y divergencia rápida.}
   \label{fig:param-escenarios}
 \end{figure}
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{figures/param_tasas_largas.png}
+  \includegraphics[width=0.65\linewidth]{figures/param_tasas_largas.png}
   \caption{Comprobación de las tasas del teorema a tiempos largos.}
   \label{fig:param-tasas}
 \end{figure}
@@ -95,22 +95,8 @@ Por último, comprobamos las tasas de la sección~\ref{sec:din-tasas} integrando
 \label{sec:sim-long}
 
 \paragraph{Diseño.}
-Se mide cuánta memoria del primer token conserva el último al crecer el número de tokens $L$, con dos medidas: el peso $\lvert P_{L1}\rvert$ y la sensibilidad $\lvert\partial x_L(T)/\partial x_1(0)\rvert$ (calculada con el método del paso complejo).
+Se mide cuánta memoria del primer token conserva el último al crecer el número de tokens $L$, con dos medidas: el peso $\lvert P_{L1}\rvert$ y la sensibilidad $\lvert\partial x_L(T)/\partial x_1(0)\rvert$ (calculada con el método del paso complejo) (véase el Anexo~\ref{ap:long-sec}).
 También se estudia cómo cambia el tiempo de explosión de la divergencia rápida con $L$. Se toman $L\in\{2,4,\dots,64\}$ y $a\in\{0.1,1,5\}$, con los parámetros de los tres escenarios anteriores, y se mide en $T=10$ (en la divergencia rápida, al $80\%$ del tiempo de explosión).
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\linewidth]{figures/long_peso.png}
-  \caption{Peso del primer token sobre el último, $\lvert P_{L1}\rvert$, frente a $L$.}
-  \label{fig:long-peso}
-\end{figure}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\linewidth]{figures/long_sensibilidad.png}
-  \caption{Sensibilidad del último token al primero, $\lvert\partial x_L(T)/\partial x_1(0)\rvert$, frente a $L$.}
-  \label{fig:long-sensibilidad}
-\end{figure}
 
 \emph{Convergencia.} La memoria se pierde al crecer $L$ y lo hace más deprisa cuanto mayor es $a$. Con $a=1$, la sensibilidad en $T=10$ baja de $1.4\cdot10^{-2}$ ($L=2$) a $2\cdot10^{-28}$ ($L=64$). La causa es el factor $\exp(-a\sum_{k=2}^{L}\Delta(x_k))$ de $P_{L1}$: como $\Delta(x_k)$ no se anula, la suma crece con $L$ (de $0.8$ a $50$ con $L=2,\dots,64$) y el decaimiento es exponencial en la longitud. Incluso con $a=0.1$ la sensibilidad cae de $4\cdot10^{-2}$ a $2\cdot10^{-6}$.
 

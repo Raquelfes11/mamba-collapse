@@ -21,17 +21,15 @@ donde $A\in\mathbb{R}^{N\times N}$ es la matriz que gobierna la evolución del e
 determina cómo influye la entrada en dicho estado, $C\in\mathbb{R}^{1\times N}$ transforma el estado oculto 
 en una salida y $D\in\mathbb{R}$ representa una conexión residual.
 
-Para procesar secuencias discretas como los tokens, necesitamos discretizar el sistema continuo para 
-convertirlo en una recurrencia. El proceso de discretización transforma los parámetros continuos en sus 
-representaciones discretas, $\overline{A}$ y $\overline{B}$, utilizando un tamaño de paso $\Delta$. En Mamba, $\Delta$ y los 
-parámetros se adaptan al contenido de la entrada, lo que da lugar a un SSM selectivo.
+Para procesar secuencias discretas como los tokens, discretizamos el sistema a los parámetros $\overline{A}$ y $\overline{B}$, 
+utilizando un tamaño de paso $\Delta$. En Mamba, $\Delta$ y los parámetros se adaptan al contenido de la entrada, lo que da 
+lugar a un SSM selectivo.
 
 \subsection{Formulación del modelo Mamba para secuencias}
 
 Para el análisis que desarrollamos en este trabajo, siguiendo a \cite{vo2025token}, consideramos el caso de 
 uso del procesamiento del lenguaje natural. Por ello, la entrada es una secuencia de $L$ tokens, $\mathbf{x}=(x_1,\ldots,x_L)\in\mathbb{R}^{D\times L}$, 
-y la salida es otra secuencia de la misma dimensión, $\mathbf{y}=(y_1,\ldots,y_L)\in\mathbb{R}^{D\times L}$, 
-donde cada vector $x_l$ o $y_l$ representan un token de dimensión $D$. 
+y la salida es otra secuencia de la misma dimensión, $\mathbf{y}=(y_1,\ldots,y_L)\in\mathbb{R}^{D\times L}$. 
 
 Para cada canal $d=1,\ldots,D$, la salida correspondiente, $\hat{y}_d=(y_{d1},\ldots,y_{dL})\in\mathbb{R}^L$, 
 se obtiene de forma recurrente a partir de la secuencia de entrada del mismo canal, $\hat{x}_d=(x_{d1},\ldots,x_{dL})\in\mathbb{R}^L$, 

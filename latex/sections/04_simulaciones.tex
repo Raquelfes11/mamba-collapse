@@ -1,6 +1,5 @@
 % ============================================================================
-% 4. Simulaciones -- esqueleto fijo, no se edita (solo el orden de los \input).
-% Cada subsección vive en su propio fichero, con su responsable.
+% 4. Simulaciones 
 % ============================================================================
 \section{Simulaciones numéricas}
 \label{sec:sim}
@@ -11,34 +10,53 @@ Cada script de \texttt{experiments/} guarda sus figuras en \texttt{figures/}.
 \subsection{Efecto de la dimensión de estado}
 \label{sec:sim-dimension}
 
-\todo{Objetivo: por la observación~\ref{obs:ssm-rango}, $\estado$ solo entra por el rango de $\Mmat$; con $D=1$ no tiene efecto. Se usa $D>1$.}
+En nuestro modelo $A_d=-a_d I$, así que la dimensión de estado $N$ solo interviene a través de 
+$M=S_C^\top S_B$, con $S_B,S_C\in\mathbb{R}^{N\times D}$, y por tanto $\operatorname{rang}(M)\le\min(N,D)$. 
+Comparamos tres familias: $M=-S^\top S$, $M=+S^\top S$ y $M=S_C^\top S_B$ con $S_B,S_C$ independientes. 
+Los escenarios de divergencia rápida y lenta son los de la sección~\ref{sec:sim-param} extendidos a 
+$D$ canales, y el tercero usa $x_0\sim\mathcal{N}(0,1)$.
 
-\paragraph{Diseño.}
-Para cada $\estado$ se comparan tres familias de $\Mmat$, con la escala elegida para que $\tr(\Mmat)/D$ no dependa de $\estado$:
-\begin{itemize}[nosep]
-  \item $\Mmat=-S\transp S$, semidefinida negativa de rango $\estado$ (análogo de $\mu<0$);
-  \item $\Mmat=+S\transp S$, semidefinida positiva de rango $\estado$ (análogo de $\mu>0$);
-  \item $\Mmat=\SC\transp\SB$ con $\SB,\SC$ independientes (no simétrica, en general indefinida).
-\end{itemize}
-Cada realización se clasifica como convergente, divergente o intermedia en $t_{\max}$.
-\todo{Parámetros usados ($D$, $L$, $t_{\max}$, número de realizaciones, $S_\Delta$, $a$).}
+En los dos primeros escenarios (figuras~\ref{fig:dim-rapida} y~\ref{fig:dim-lenta}), con $M=-S^\top S$ 
+todos los tokens convergen con pendiente $\approx-1/2$, y el orden entre 
+tokens se invierte hacia $t\approx1$. Esto casi no depende de $N$. Con $M=+S^\top S$ los tokens explotan 
+en tiempo finito (rápida) o crecen despacio (lenta), también sin diferencias claras entre valores de $N$. 
+Con $M=S_C^\top S_B$ el resultado cambia con $N$: $N=1$ y $N=16$ divergen y $N=4$ converge. Al repetir 
+con $200$ realizaciones por $N$, la fracción de casos convergentes en el escenario rápido es del 
+$38$--$46\%$ para todos los $N$, así que parece que lo que decide es el signo efectivo de la $M$ sorteada 
+y no su rango.
 
-\paragraph{Resultados.}
-\begin{figure}[t]
+En el tercer escenario (figura~\ref{fig:dim-aleatorio}) sí aparece un efecto de $N$: con $M=-S^\top S$ 
+y $N=1$ el comportamiento es mixto (unos tokens decaen y otros se quedan casi planos), y con $N=4$ y 
+$N=16$ convergen todos. En el resto de paneles los tokens explotan en tiempo finito, normalmente empezando por el de mayor 
+norma.
+
+\begin{figure}[htbp]
   \centering
-  \includegraphics[width=\linewidth]{dimension_estado_trayectorias.png}
-  \caption{Norma máxima de los tokens en función de $t$ para distintas dimensiones de estado $\estado$ y las tres familias de $\Mmat$.}
-  \label{fig:dim-trayectorias}
+  \makebox[1.05\textwidth][c]{
+    \begin{subfigure}[b]{0.36\textwidth}
+      \centering
+      \includegraphics[width=\textwidth]{figures/dim_rapida_trayectorias.png}
+      \caption{Divergencia rápida}
+      \label{fig:dim-rapida}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.36\textwidth}
+      \centering
+      \includegraphics[width=\textwidth]{figures/dim_lenta_trayectorias.png}
+      \caption{Divergencia lenta}
+      \label{fig:dim-lenta}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.36\textwidth}
+      \centering
+      \includegraphics[width=\textwidth]{figures/dim_aleatorio_trayectorias.png}
+      \caption{Tokens aleatorios}
+      \label{fig:dim-aleatorio}
+    \end{subfigure}
+  }
+  \caption{Norma de cada token frente a $t$ según la inicialización, con $D=8$ y $L=6$. En cada una, filas: $M=-S^\top S$, $M=+S^\top S$ y $M=S_C^\top S_B$; columnas: $N=1,4,16$.}
+  \label{fig:comparacion-dim}
 \end{figure}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=0.9\linewidth]{dimension_estado_aleatorio.png}
-  \caption{Fracción de realizaciones convergentes, intermedias y divergentes en función de $\estado$, y norma final relativa.}
-  \label{fig:dim-aleatorio}
-\end{figure}
-
-\todo{Comentar los resultados con los números definitivos (ejecutar con más realizaciones). Conectar con la sección~\ref{sec:din-general}.}
 
 \subsection{Efecto de la parametrización}
 \label{sec:sim-param}
@@ -55,14 +73,14 @@ En los barridos se toman $a\in\{0.1,1,5\}$ y $S_\Delta\in\{0.5,1,2,4\}$. La EDO 
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{param_escenarios.png}
+  \includegraphics[width=0.7\linewidth]{figures/param_escenarios.png}
   \caption{Los tres escenarios del caso unidimensional: convergencia, divergencia lenta y divergencia rápida.}
   \label{fig:param-escenarios}
 \end{figure}
 
 \begin{figure}[t]
   \centering
-  \includegraphics[width=\linewidth]{param_tasas_largas.png}
+  \includegraphics[width=0.65\linewidth]{figures/param_tasas_largas.png}
   \caption{Comprobación de las tasas del teorema a tiempos largos.}
   \label{fig:param-tasas}
 \end{figure}
@@ -77,22 +95,8 @@ Por último, comprobamos las tasas de la sección~\ref{sec:din-tasas} integrando
 \label{sec:sim-long}
 
 \paragraph{Diseño.}
-Se mide cuánta memoria del primer token conserva el último al crecer el número de tokens $L$, con dos medidas: el peso $\lvert P_{L1}\rvert$ y la sensibilidad $\lvert\partial x_L(T)/\partial x_1(0)\rvert$ (calculada con el método del paso complejo).
-También se estudia cómo cambia el tiempo de explosión de la divergencia rápida con $L$. Se toman $L\in\{2,4,\dots,64\}$ y $a\in\{0.1,1,5\}$, con los parámetros de los tres escenarios anteriores, y se mide en $T=10$ (en la divergencia rápida, al $80\,\%$ del tiempo de explosión).
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\linewidth]{long_peso.png}
-  \caption{Peso del primer token sobre el último, $\lvert P_{L1}\rvert$, frente a $L$.}
-  \label{fig:long-peso}
-\end{figure}
-
-\begin{figure}[t]
-  \centering
-  \includegraphics[width=\linewidth]{long_sensibilidad.png}
-  \caption{Sensibilidad del último token al primero, $\lvert\partial x_L(T)/\partial x_1(0)\rvert$, frente a $L$.}
-  \label{fig:long-sensibilidad}
-\end{figure}
+Se mide cuánta memoria del primer token conserva el último al crecer el número de tokens $L$, con dos medidas: el peso $\lvert P_{L1}\rvert$ y la sensibilidad $\lvert\partial x_L(T)/\partial x_1(0)\rvert$ (calculada con el método del paso complejo) (véase el Anexo~\ref{ap:long-sec}).
+También se estudia cómo cambia el tiempo de explosión de la divergencia rápida con $L$. Se toman $L\in\{2,4,\dots,64\}$ y $a\in\{0.1,1,5\}$, con los parámetros de los tres escenarios anteriores, y se mide en $T=10$ (en la divergencia rápida, al $80\%$ del tiempo de explosión).
 
 \emph{Convergencia.} La memoria se pierde al crecer $L$ y lo hace más deprisa cuanto mayor es $a$. Con $a=1$, la sensibilidad en $T=10$ baja de $1.4\cdot10^{-2}$ ($L=2$) a $2\cdot10^{-28}$ ($L=64$). La causa es el factor $\exp(-a\sum_{k=2}^{L}\Delta(x_k))$ de $P_{L1}$: como $\Delta(x_k)$ no se anula, la suma crece con $L$ (de $0.8$ a $50$ con $L=2,\dots,64$) y el decaimiento es exponencial en la longitud. Incluso con $a=0.1$ la sensibilidad cae de $4\cdot10^{-2}$ a $2\cdot10^{-6}$.
 

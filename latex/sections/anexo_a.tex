@@ -1,0 +1,121 @@
+\section{Desarrollo del límite continuo en profundidad}
+\label{ap:lim-continuo}
+
+De forma análoga a la interpretación de las redes residuales (\textit{ResNets}) como sistemas dinámicos continuo en profundidad, 
+podemos expresar la evolución de las representaciones de los tokens en las capas de Mamba mediante un sistema dinámico continuo. 
+Para ello, primero eliminamos el estado oculto de la formulación recurrente de la subsección anterior y obtenemos una expresión 
+directa de la salida en función de la entrada.
+
+Partiendo de las ecuaciones~\ref{eq:s6-recurrence}, para un canal $d$ cualquiera, el estado oculto en la posición $l$ puede 
+escribirse como la suma de las contribuciones de todas las entradas anteriores. Así, obtenemos que:
+
+\[
+h_{dl} = \sum_{j=1}^{l}\left(\prod_{k=j+1}^{l}\overline{A}_{dk}\right)\overline{B}_{dj}x_{dj}, \qquad
+y_{dl} = C_l\sum_{j=1}^{l}\left(\prod_{k=j+1}^{l}\overline{A}_{dk}\right)\overline{B}_{dj}x_{dj}.
+\]
+
+De esta forma, podemos interpretar la relación entre la entrada y la salida como una transformación 
+lineal representada por una matriz:
+
+\begin{equation}
+\label{eq:discrete-limit}
+\begin{aligned}
+y_{dl} &= \sum_{j=1}^{l}P_{dlj}x_{dj}, \quad
+\hat{y}_d &= P_d\hat{x}_d,
+\end{aligned}
+\end{equation}
+
+donde $\hat{y}_d=(y_{d1},\ldots,y_{dL})^\top$, $\hat{x}_d=(x_{d1},\ldots,x_{dL})^\top$ y $P_d\in\mathbb{R}^{L\times L}$ 
+es una matriz triangular inferior definida por:
+
+\begin{equation}
+\label{eq:p-matrix}
+P_d =
+\begin{bmatrix}
+C_1\overline{B}_{d1} & 0 & \cdots & 0 \\
+C_2\overline{A}_{d2}\overline{B}_{d1} & C_2\overline{B}_{d2} & \cdots & 0 \\
+\vdots & \vdots & \ddots & \vdots \\
+C_L\displaystyle\prod_{k=2}^{L}\overline{A}_{dk}\,\overline{B}_{d1} & 
+C_L\displaystyle\prod_{k=3}^{L}\overline{A}_{dk}\,\overline{B}_{d2} & 
+\cdots & C_L\overline{B}_{dL}
+\end{bmatrix}
+\end{equation} 
+
+A continuación, desarrollamos los términos de esta matriz utilizando las expresiones definidas en la 
+ecuación~\ref{eq:s6-parameters}. En primer lugar, los elementos de la diagonal vienen dados por:
+
+\[
+C_l\overline{B}_{dl} = (S_Cx_l)^\top \Delta_d(x_l)S_Bx_l =  x_l^\top (S_C^\top S_B)x_l \Delta_d(x_l),
+\]
+
+donde $\Delta_d(x_l)\in\mathbb{R}$ por lo que se puede intercambiar su posición en el producto.
+
+Para los elementos fuera de la diagonal, con $l>j$, obtenemos:
+
+\[
+C_l\left(\prod_{k=j+1}^{l}\overline{A}_{dk}\right)\overline{B}_{dj} = 
+(S_Cx_l)^\top \left(\prod_{k=j+1}^{l}e^{\Delta_d(x_k)A_d}\right) \Delta_d(x_j)S_Bx_j
+\]
+
+Simplificamos el producto de exponenciales aplicando sus propiedades y utilizando la parametrización de la 
+matriz $A_d$ como $A_d=-a_dI_N$:
+
+\[
+\prod_{k=j+1}^{l}e^{\Delta_d(x_k)A_d} = e^{\left(\sum_{k=j+1}^{l}\Delta_d(x_k)A_d\right)} = e^{\left(-a_d\sum_{k=j+1}^{l}\Delta_d(x_k)\right)}
+\]
+
+Por lo tanto, como $\Delta_d(x_j)$ y $e^{\left(-a_d\sum_{k=j+1}^{l}\Delta_d(x_k)\right)}$ son escalares, 
+podemos agruparlos a la derecha del producto y expresar los términos de la matriz $P_d$ en función de 
+las entradas, de la matriz $S_C^\top S_B$ y de los escalares.
+
+De esta forma, obtenemos la expresión general de sus elementos:
+
+\begin{equation}
+\label{eq:p-dlj}
+P_{dlj} =
+\begin{cases}
+x_l^\top (S_C^\top S_B)x_l \cdot \Delta_d(x_l),
+& \text{si } l=j,\\[6pt]
+x_l^\top (S_C^\top S_B)x_j \cdot \Delta_d(x_j)
+\cdot \exp\left(-a_d\displaystyle\sum_{k=j+1}^{l}
+\Delta_d(x_k)\right),
+& \text{si } l>j,\\[6pt]
+0,
+& \text{si } l<j.
+\end{cases}
+\end{equation}
+
+Finalmente, podemos considerar el índice de profundidad de la red como una variable continua $t$. En 
+este límite, las representaciones de los tokens evolucionan de acuerdo con un sistema dinámico cuya 
+matriz de interacción viene determinada por $P_d$. Así, la evolución del sistema puede expresarse como:
+
+\begin{equation}
+\label{eq:state-dynamics}
+\begin{aligned}
+\frac{d}{dt}x_{dl}(t) &= \sum_{j=1}^{l} P_{dlj}(t)x_{dj}(t),
+\qquad l=1,\ldots,L; t \in [0,+\infty),\\
+x_{dl}(0) &= x_{dl0} \in \mathbb{R}.
+\end{aligned}
+\end{equation}
+
+\section{Análisis de la memoria de largo contexto}
+\label{ap:long-sec}
+
+Se analiza la capacidad del modelo para conservar información del primer token
+a medida que aumenta la longitud de la secuencia. Para ello, se consideran dos
+medidas complementarias: el peso directo del primer token sobre el último y la
+sensibilidad de la representación final respecto a la condición inicial del primero.
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/long_peso.png}
+    \caption{Peso del primer token sobre el último, $\lvert P_{L1}\rvert$, frente a $L$.}
+    \label{fig:long-peso}
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{figures/long_sensibilidad.png}
+    \caption{Sensibilidad del último token al primero, $\lvert\partial x_L(T)/\partial x_1(0)\rvert$, frente a $L$.}
+    \label{fig:long-sensibilidad}
+\end{figure}

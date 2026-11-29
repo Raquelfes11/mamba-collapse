@@ -1,0 +1,24 @@
+% ============================ 6. Conclusiones ============================
+\section{Conclusiones}
+\label{sec:conclusiones}
+Mamba introduce un mecanismo de selección dependiente de la entrada que permite 
+procesar secuencias largas de forma eficiente. Su comportamiento puede estudiarse 
+desde la perspectiva de los sistemas dinámicos continuos en profundidad, lo que 
+permite analizar el comportamiento de los tokens a lo largo de las capas.
+
+Para el caso $D=1$, estudiamos los resultados de \cite{vo2025token} y simulamos 
+las casuísticas correspondientes. Comprobamos que los tokens convergen a cero 
+cuando $\mu<0$. En cambio, cuando $\mu>0$, divergen en tiempo finito si algún 
+$S_\Delta x_{l0}>0$, y lentamente(de forma logarítmica) si $S_\Delta x_{l0}\le-2{,}12$ 
+para todo $l$. Además, en ninguno de los escenarios estudiados se observa una 
+conservación sostenida de la memoria de largo contexto, solo la divergencia lenta
+la mantiene en un horizonte finito, pero es transitoria, porque la atención
+oculta tiende a cero cuando $t\to\infty$.
+
+Para el caso $D=8$, analizamos el comportamiento del modelo en función de la 
+dimensión del estado. En los escenarios con condiciones iniciales definidas, 
+el signo de $M$ resulta más determinante que su rango. Sin embargo, cuando 
+$M$ se genera aleatoriamente como $M=S_C^\top S_B$, el comportamiento depende 
+de la dimensión de estado: para $N=1$ se observa un comportamiento mixto, 
+mientras que para $N=4$ y $N=16$ todos los tokens convergen. En el resto de 
+los escenarios estudiados, los tokens divergen.
